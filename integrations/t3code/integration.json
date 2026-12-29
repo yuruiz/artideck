@@ -1,0 +1,19 @@
+{
+  "manifest": 1,
+  "name": "t3code",
+  "label": "T3 Code",
+  "version": "2.3.21",
+  "command": [
+    "node",
+    "main.mjs"
+  ],
+  "conversation": {
+    "id": "T3CODE_THREAD_ID",
+    "context": {
+      "cli": "T3CODE_CLI_PATH",
+      "home": "T3CODE_HOME",
+      "hostScope": "T3CODE_DESKTOP_HOST_SCOPE"
+    },
+    "envPrefix": "T3CODE_"
+  }
+}

@@ -13,6 +13,7 @@ Currently:
 
 - The `ryugi-artifacts` suite (server, CLI, viewer and the hook and launcher parity tests against this repository's `hooks/` and `skills/artifacts/app/`) lives with the package, outside this repository.
 - `tests/version-bump/` — `bump-version.sh` behavior and that every declared version file stays in sync.
+- `node --test tests/t3code/*.mjs` checks the [T3 Code integration](README.t3code.md), feedback delivery, retries and launcher precedence using temporary mock executables. It needs no running T3 thread, hub or Cloud account.
 - `tests/interface-craft/` — static contracts for the interface-craft skill (`test-structure.mjs`: frontmatter, modes, audit list, tokens, ordered passes, checklist, integration lines) and `measure-boards.mjs`, which renders fixture HTML in headless Chrome and prints overlap, clipping, 4px-grid, tabular-figure and invented-claim counts. Evaluation is run by the agent in an isolated temp directory with no artifacts server or publishing; the procedure and cases are in `eval-rubric.md`.
 - `tests/opencode/` — bash tests for OpenCode plugin loading, bootstrap caching, and tool registration.
 - `tests/codex-plugin-sync/` — bash sync verification.

@@ -58,6 +58,12 @@ jq -e '
 ' "$REPO_ROOT/.version-bump.json" > /dev/null \
   || fail "Hermes manifest is not registered"
 
+jq -e '
+  any(.files[];
+    .path == "integrations/t3code/integration.json" and .field == "version")
+' "$REPO_ROOT/.version-bump.json" > /dev/null \
+  || fail "T3 Code integration is not registered"
+
 plugin_count="$(jq '.plugins | length' "$REPO_ROOT/.claude-plugin/marketplace.json")"
 for ((i = 0; i < plugin_count; i++)); do
   jq -e --arg field "plugins.$i.version" '

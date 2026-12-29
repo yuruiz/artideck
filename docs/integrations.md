@@ -9,7 +9,8 @@ your feedback back into them. There are two parts, and each works without the ot
 | [Plugin](#write-a-plugin) | Feedback continues the conversation that made the artifact, and the app learns what waits for you | Write a folder with a manifest and a command |
 
 Both need Artideck 2.3.6 or later. [Artideck for LobeHub](https://github.com/ryugi-dev/artideck-lobehub)
-is a complete plugin to read or copy.
+is a complete plugin to read or copy. For a feedback-only plugin in this checkout,
+see [T3 Code](README.t3code.md).
 
 To make Artideck's skills load in a new coding agent instead, see
 [porting-to-a-new-harness.md](porting-to-a-new-harness.md).

@@ -16,6 +16,10 @@
       "field": "version"
     },
     {
+      "path": "integrations/t3code/integration.json",
+      "field": "version"
+    },
+    {
       "path": ".hermes-plugin/plugin.yaml",
       "field": "version"
     },

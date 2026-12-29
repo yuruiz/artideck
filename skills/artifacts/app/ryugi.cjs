@@ -428,7 +428,10 @@ function main() {
   }
   if (dev) requireDevProtocol(cli, dev.version);
   else requireOutputProtocol(cli);
-  const hook = hookBin();
+  // A T3 thread owns feedback across providers. An explicit hook binding takes precedence.
+  if (sessionProof) delete env.T3CODE_THREAD_ID;
+  const t3Thread = env.T3CODE_THREAD_ID?.trim();
+  const hook = t3Thread ? null : hookBin();
   const marked =
     sessionProof ||
     process.env.CODEX_THREAD_ID ||
@@ -460,7 +463,7 @@ function main() {
       }
       if (binding?.artifact) subscription = binding;
     } catch {}
-  } else if (marked) {
+  } else if (marked && !t3Thread) {
     requestHookInstall();
   }
   const given = Number(env.RYUGI_ARTIFACTS_OWNER);

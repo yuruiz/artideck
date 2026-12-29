@@ -18,6 +18,9 @@ npx artideck install --mode full --harness claude-code,agy
 npx artideck install --mode artifacts --harness none
 ```
 
+For [T3 Code](README.t3code.md), choose `none` and add the native integration.
+It routes feedback to the originating T3 thread across providers without harness hooks.
+
 On Unix, `adeck` is linked under `~/.local/bin` and its complete runtime is kept
 under `$XDG_DATA_HOME/ryugi/install` (default `~/.local/share/ryugi/install`; see
 [Names that still say ryugi](#names-that-still-say-ryugi)). Windows
