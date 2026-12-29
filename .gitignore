@@ -34,3 +34,8 @@ skills/artifacts/app/adeck-daemon.exe
 skills/artifacts/app/viewer
 skills/artifacts/app/extension
 skills/artifacts/app/runtime/
+
+# Local state and build output for the standalone personal Cloud Worker
+/cloud/.wrangler/
+/cloud/.dev.vars*
+/cloud/dist/

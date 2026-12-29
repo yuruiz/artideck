@@ -10,6 +10,7 @@ export default defineConfig(
       'artifacts/bench/zoom/fixture/**',
       '.worktrees/**',
       'ios/**',
+      'cloud/**',
       'docs/ryugi/skill-evals/**',
       'skills/artifacts/app/viewer/**',
       'skills/artifacts/app/runtime/**',

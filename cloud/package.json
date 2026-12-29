@@ -1,0 +1,32 @@
+{
+  "name": "artideck-personal-cloud",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "dev:relay": "wrangler dev --local -c wrangler.relay.jsonc",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json",
+    "test": "node --test tests/*.test.mjs",
+    "migrate": "wrangler d1 migrations apply DB --local",
+    "e2e": "node tests/e2e.mjs",
+    "test:swift": "bash tests/swift.sh",
+    "build:node": "esbuild src/node/server.ts --bundle --platform=node --target=node22.19 --format=cjs --loader:.html=text --outfile=dist/node/server.cjs && cp migrations/0001_init.sql dist/node/",
+    "start:node": "node dist/node/server.cjs",
+    "pretest": "npm run build:node",
+    "e2e:node": "npm run build:node && node tests/e2e.mjs --node"
+  },
+  "dependencies": {
+    "hono": "^5.0.6",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.5.10",
+    "esbuild": "^0.28.2",
+    "miniflare": "^5.20261217.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

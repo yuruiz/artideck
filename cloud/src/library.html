@@ -1,0 +1,2352 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Artideck Library</title>
+  <style nonce="NONCE">
+    :root {
+      --bg: #f8f8f5;
+      --surface: #ffffff;
+      --surface-2: #f1f3ef;
+      --ink: #192624;
+      --muted: #5d6863;
+      --border: #d8ddd8;
+      --accent: #164d40;
+      --accent-soft: #e0efe5;
+      --accent-ink: #1e5540;
+      --brand: #c65330;
+      --danger: #a33720;
+      --danger-soft: #fceae6;
+      --drawer-w: 390px;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    body {
+      margin: 0 auto;
+      padding: 0 5vw 5rem;
+      max-width: 1280px;
+      color: var(--ink);
+      background: var(--bg);
+      font:
+        15px/1.55 system-ui,
+        -apple-system,
+        sans-serif;
+    }
+    body.is-viewer {
+      margin: 0;
+      padding: 0;
+      max-width: none;
+      min-height: 100dvh;
+    }
+    body.is-viewer.mode-html {
+      height: 100dvh;
+      overflow: hidden;
+    }
+    body.is-viewer #site-header {
+      display: none;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    header,
+    .bar,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    #site-header {
+      padding: 22px 0;
+      border-bottom: 1px solid var(--border);
+      justify-content: space-between;
+    }
+    #site-header a {
+      font-weight: 750;
+      font-size: 18px;
+      letter-spacing: -0.6px;
+    }
+    #site-header a:before,
+    .brand-mark:before {
+      content: '▲';
+      margin-right: 7px;
+      color: var(--brand);
+    }
+    h1 {
+      font:
+        500 clamp(30px, 5vw, 48px)/1.1 Georgia,
+        serif;
+      letter-spacing: -1px;
+      overflow-wrap: anywhere;
+    }
+    small,
+    summary {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    input,
+    select,
+    textarea,
+    button {
+      font: inherit;
+      color: inherit;
+      background: var(--surface);
+      border: 1px solid #d7dcd7;
+      border-radius: 7px;
+      padding: 7px 11px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    textarea {
+      width: 100%;
+      resize: vertical;
+      line-height: 1.45;
+    }
+    input {
+      flex: 1;
+      min-width: min(190px, 100%);
+    }
+    button,
+    summary {
+      cursor: pointer;
+    }
+    button:hover,
+    button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    button:disabled:hover {
+      background: var(--surface);
+      border-color: #d7dcd7;
+      color: inherit;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    button.primary:hover:not(:disabled) {
+      background: #103b31;
+      border-color: #103b31;
+    }
+    button.ghost {
+      background: transparent;
+      border-color: transparent;
+      padding: 5px 8px;
+    }
+    button.ghost:hover {
+      background: rgba(25, 38, 36, 0.08);
+      border-color: transparent;
+      color: var(--ink);
+    }
+    button.ghost.active {
+      background: var(--accent);
+      color: white;
+    }
+    button.danger-link {
+      background: transparent;
+      border: 0;
+      padding: 2px 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    button.danger-link:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .bar {
+      margin: 18px 0;
+    }
+    .row {
+      padding: 19px 0;
+      border-top: 1px solid var(--border);
+    }
+    .grow {
+      flex: 1;
+      min-width: min(220px, 100%);
+      overflow-wrap: anywhere;
+    }
+    .grow > a {
+      font-weight: 600;
+      font-size: 17px;
+    }
+    .badge,
+    mark {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 12.5px;
+    }
+    .private {
+      background: #ebece8;
+      color: #536057;
+    }
+    article,
+    form {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: clamp(18px, 4vw, 48px);
+      overflow: auto;
+    }
+    form {
+      max-width: 480px;
+      margin: 12vh auto;
+    }
+    form input {
+      width: 100%;
+      margin-bottom: 12px;
+    }
+    article p,
+    article li,
+    blockquote {
+      font:
+        17.5px/1.72 Georgia,
+        serif;
+    }
+    article {
+      overflow-wrap: anywhere;
+    }
+    article h1 {
+      font-size: clamp(26px, 3.5vw, 34px);
+    }
+    article > :first-child {
+      margin-top: 0;
+    }
+    [data-block-id] {
+      border-radius: 6px;
+      transition: background 180ms ease;
+    }
+    [data-block-id].flash-block {
+      background: #fff3c4;
+    }
+    pre,
+    code {
+      font:
+        13.5px/1.6 ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+      background: var(--surface-2);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    pre {
+      padding: 16px;
+      border-radius: 8px;
+      margin: 0;
+    }
+    table {
+      border-collapse: collapse;
+      font-size: 14px;
+      width: 100%;
+    }
+    th,
+    td {
+      padding: 9px 14px;
+      border: 1px solid #ddd;
+      text-align: left;
+      min-width: 96px;
+    }
+    th {
+      background: #f2f4f2;
+    }
+    .table-scroll {
+      overflow-x: auto;
+      width: 100%;
+    }
+    #notice {
+      color: var(--danger);
+      white-space: pre-wrap;
+    }
+    #notice:empty {
+      display: none;
+    }
+    body.is-viewer #notice {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 80;
+      max-width: min(460px, calc(100vw - 32px));
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #fff4f2;
+      border: 1px solid #f0c2b8;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      font-size: 13.5px;
+    }
+
+    /* Fullscreen HTML Viewer */
+    .stage-shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      background: var(--surface);
+    }
+    .stage-main {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+    }
+    iframe.html-frame {
+      display: block;
+      border: 0;
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      background: white;
+    }
+    .hud {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      max-width: calc(100vw - 24px);
+      padding: 4px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(25, 38, 36, 0.14);
+      box-shadow: 0 6px 24px rgba(25, 38, 36, 0.14);
+      font-size: 13px;
+      touch-action: none;
+    }
+    .hud.dragging {
+      cursor: grabbing;
+      user-select: none;
+      box-shadow: 0 12px 32px rgba(25, 38, 36, 0.22);
+    }
+    .hud-grip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 28px;
+      color: var(--muted);
+      cursor: grab;
+      user-select: none;
+      letter-spacing: -1px;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .hud.dragging .hud-grip {
+      cursor: grabbing;
+    }
+    .drag-shield {
+      position: fixed;
+      inset: 0;
+      z-index: 39;
+      cursor: grabbing;
+      background: transparent;
+    }
+    .hud-reopen {
+      position: fixed;
+      right: 0;
+      bottom: 20px;
+      z-index: 40;
+      width: 24px;
+      height: 44px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px 0 0 10px;
+      border-right: 0;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(25, 38, 36, 0.16);
+      box-shadow: -2px 4px 14px rgba(25, 38, 36, 0.12);
+      color: var(--brand);
+      font-size: 11px;
+      opacity: 0.48;
+      transition:
+        opacity 140ms ease,
+        width 140ms ease;
+    }
+    .hud-reopen:hover {
+      opacity: 1;
+      width: 30px;
+      background: white;
+      border-color: rgba(25, 38, 36, 0.24);
+      color: var(--brand);
+    }
+    @media (min-width: 960px) {
+      body.drawer-open .hud:not(.moved) {
+        right: calc(var(--drawer-w) + 14px);
+      }
+      body.drawer-open .hud {
+        max-width: calc(100vw - var(--drawer-w) - 24px);
+      }
+      body.drawer-open .hud-reopen {
+        right: var(--drawer-w);
+      }
+    }
+    .hud.collapsed .hud-body {
+      display: none;
+    }
+    .hud-body {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .hud-body::-webkit-scrollbar {
+      display: none;
+    }
+    .hud-brand {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      font-weight: 700;
+      color: var(--brand);
+      flex-shrink: 0;
+    }
+    .hud-brand:hover {
+      background: rgba(25, 38, 36, 0.08);
+      text-decoration: none;
+    }
+    .hud-title {
+      font-weight: 600;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0 4px;
+    }
+    .hud select {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      max-width: 170px;
+      background: rgba(248, 248, 245, 0.9);
+    }
+    .hud button {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hud-toggle {
+      width: 28px;
+      height: 28px;
+      padding: 0 !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+    .hud-collapsed-count {
+      display: none;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+    .hud.collapsed .hud-collapsed-count.has-count {
+      display: inline-block;
+    }
+    .pick-hint {
+      position: fixed;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 42;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: white;
+      font-size: 12.5px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+    }
+    @media (min-width: 960px) {
+      body.drawer-open .pick-hint,
+      body.drawer-open .sel-pill {
+        left: calc((100vw - var(--drawer-w)) / 2);
+      }
+    }
+    .pick-hint button {
+      background: rgba(255, 255, 255, 0.18);
+      border: 0;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .pick-hint button:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #9ca6a1;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .sync-dot.live {
+      background: #1b8a5a;
+      box-shadow: 0 0 0 3px rgba(27, 138, 90, 0.18);
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      white-space: nowrap;
+    }
+    .sync-pill.live {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+
+    /* Document / Table / General Viewer */
+    .viewer-shell {
+      display: flex;
+      min-height: 100dvh;
+      width: 100%;
+    }
+    .viewer-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px clamp(12px, 2.5vw, 24px);
+      background: rgba(248, 248, 245, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .topbar-left,
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .topbar-title {
+      font-weight: 650;
+      font-size: 15px;
+      max-width: min(44vw, 420px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .topbar button {
+      padding: 5px 10px;
+      font-size: 13px;
+    }
+    .doc-wrap {
+      width: 100%;
+      max-width: 840px;
+      margin: 0 auto;
+      padding: clamp(14px, 2.5vw, 32px) clamp(12px, 2.5vw, 24px) 5rem;
+      transition: max-width 150ms ease;
+    }
+    body.wide-view .doc-wrap {
+      max-width: 100%;
+    }
+    .doc-pages {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-pages a {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+    .doc-pages a.active {
+      background: var(--accent);
+      color: white;
+    }
+
+    /* Files panel */
+    .files-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: var(--bg);
+      padding: 20px 20px 72px;
+      overflow: auto;
+    }
+    .files-grid {
+      display: grid;
+      grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .files-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .file-item button {
+      flex: 1;
+      text-align: left;
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .file-item a {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 4px 6px;
+      white-space: nowrap;
+    }
+    .files-viewer {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .files-viewer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 13px;
+    }
+
+    /* Selection floating action */
+    .sel-pill {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: min(520px, calc(100vw - 24px));
+      padding: 6px 8px 6px 14px;
+      border-radius: 999px;
+      background: #192624;
+      color: white;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+      font-size: 13px;
+    }
+    .sel-pill-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 260px;
+      opacity: 0.9;
+    }
+    .sel-pill button {
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12.5px;
+      border: 0;
+      background: #2b8a68;
+      color: white;
+    }
+    .sel-pill button:hover {
+      background: #237457;
+    }
+    .sel-pill .sel-dismiss {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.72);
+      padding: 4px 6px;
+    }
+    .sel-pill .sel-dismiss:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: white;
+    }
+
+    /* Comments Side Drawer */
+    .drawer-backdrop {
+      display: none;
+    }
+    .drawer {
+      width: var(--drawer-w);
+      flex-shrink: 0;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      display: none;
+      flex-direction: column;
+      height: 100dvh;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .mode-html .drawer {
+      position: relative;
+      height: 100%;
+    }
+    body.drawer-open .drawer {
+      display: flex;
+    }
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .drawer-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .drawer-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+    }
+    .drawer-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .drawer-empty {
+      padding: 28px 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+    .thread {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .thread.resolved {
+      opacity: 0.72;
+    }
+    .thread-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .thread-anchor {
+      font-size: 12px;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+      overflow-wrap: anywhere;
+      border: 0;
+      text-align: left;
+      line-height: 1.4;
+    }
+    button.thread-anchor:hover {
+      background: #cde4d5;
+      color: var(--accent-ink);
+    }
+    .thread-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .thread-actions button {
+      font-size: 11.5px;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .msg {
+      padding-top: 6px;
+      border-top: 1px solid #edf0ed;
+    }
+    .msg:first-of-type {
+      padding-top: 0;
+      border-top: 0;
+    }
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+    .msg-author {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .msg-author.agent {
+      color: var(--accent-ink);
+    }
+    .msg-time {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .msg-text {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .reply-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+    .reply-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .reply-row button {
+      font-size: 12.5px;
+      padding: 4px 10px;
+    }
+    .drawer-compose {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .quote-chip {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    .quote-chip-body {
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow-wrap: anywhere;
+    }
+    .quote-chip button {
+      padding: 0 5px;
+      border: 0;
+      background: transparent;
+      color: var(--accent-ink);
+      font-size: 14px;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+    .quote-chip button:hover {
+      background: rgba(22, 77, 64, 0.12);
+      color: var(--accent-ink);
+    }
+    .compose-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .compose-bar button {
+      font-size: 13px;
+      padding: 6px 12px;
+    }
+    .count-badge {
+      display: inline-block;
+      min-width: 18px;
+      padding: 0 5px;
+      margin-left: 4px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 11.5px;
+      font-weight: 650;
+      text-align: center;
+    }
+    button.active .count-badge,
+    button:hover .count-badge {
+      background: rgba(255, 255, 255, 0.24);
+      color: white;
+    }
+    .readonly-note {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12.5px;
+      text-align: center;
+    }
+
+    @media (max-width: 959px) {
+      body.drawer-open .hud {
+        max-width: calc(100vw - 24px);
+      }
+      body.drawer-open .drawer-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 55;
+        background: rgba(25, 38, 36, 0.34);
+      }
+      .drawer,
+      .mode-html .drawer {
+        position: fixed;
+        inset: 0 0 0 auto;
+        width: min(420px, 100vw);
+        height: 100dvh;
+        z-index: 60;
+        box-shadow: -8px 0 32px rgba(0, 0, 0, 0.2);
+      }
+      .files-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .hud:not(.moved) {
+        bottom: 10px;
+        right: 10px;
+        max-width: calc(100vw - 20px);
+      }
+      .sel-pill {
+        bottom: 62px;
+      }
+      .hud-title {
+        max-width: 110px;
+      }
+      .topbar-title {
+        max-width: 55vw;
+      }
+      article {
+        padding: 16px;
+        border-radius: 10px;
+      }
+    }
+  </style>
+  <header id="site-header">
+    <a href="/">Artideck</a>
+    <div id="account" data-auth-disabled="AUTH_DISABLED"></div>
+  </header>
+  <div id="notice" role="status"></div>
+  <main></main>
+  <script nonce="NONCE" type="module">
+    const main = document.querySelector('main'),
+      account = document.querySelector('#account'),
+      notice = document.querySelector('#notice');
+    const [, route, id, page] = location.pathname.split('/'),
+      query = new URLSearchParams(location.search);
+
+    function el(tag, parent, text, cls) {
+      const node = document.createElement(tag);
+      if (text != null) node.textContent = text;
+      if (cls) node.className = cls;
+      if (parent) parent.append(node);
+      return node;
+    }
+    function button(parent, text, action, cls) {
+      const b = el('button', parent, text, cls);
+      b.type = 'button';
+      b.onclick = async () => {
+        notice.textContent = '';
+        try {
+          await action(b);
+        } catch (e) {
+          notice.textContent = e.message;
+        }
+      };
+      return b;
+    }
+    function options(parent, label, values) {
+      const select = el('select', parent);
+      select.setAttribute('aria-label', label);
+      el('option', select, label).value = '';
+      for (const value of new Set(values.filter(Boolean))) el('option', select, value).value = value;
+      return select;
+    }
+    async function api(path, method = 'GET', data) {
+      const init = { method, headers: {} };
+      if (data !== undefined) {
+        init.headers['Content-Type'] = 'application/json';
+        init.body = JSON.stringify(data);
+      }
+      const res = await fetch(path, init);
+      const result = await res.json();
+      if (!res.ok) throw Object.assign(Error(result.error || 'Request failed'), { status: res.status });
+      return result;
+    }
+    function formatTime(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return isoStr;
+      return d.toLocaleString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+    function login() {
+      document.body.className = '';
+      main.replaceChildren();
+      const form = el('form', main);
+      el('h2', form, 'Open your library');
+      const input = el('input', form);
+      input.type = 'password';
+      input.placeholder = 'Personal access token';
+      input.required = true;
+      input.autocomplete = 'current-password';
+      const submit = el('button', form, 'Sign in', 'primary');
+      submit.type = 'submit';
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          await api('/api/login', 'POST', { token: input.value });
+          const signin = query.get('signin');
+          if (signin?.startsWith('?')) location.assign('/auth/app' + signin);
+          else location.reload();
+        } catch (e) {
+          notice.textContent = e.message;
+        }
+      };
+    }
+    function signedIn(target = account) {
+      if (account.dataset.authDisabled === 'true') return;
+      if (target.dataset.hasSignout === '1') return;
+      target.dataset.hasSignout = '1';
+      button(
+        target,
+        'Sign out',
+        async () => {
+          await api('/api/logout', 'POST');
+          location.assign('/');
+        },
+        target === account ? undefined : 'ghost',
+      );
+    }
+
+    async function library() {
+      const items = [];
+      let cursor;
+      do {
+        const result = await api(
+          '/api/account/artifacts' + (cursor ? '?cursor=' + encodeURIComponent(cursor) : ''),
+        );
+        items.push(...result.artifacts);
+        cursor = result.page.nextCursor;
+      } while (cursor);
+      signedIn();
+      el('h1', main, 'Library');
+      const bar = el('div', main, null, 'bar');
+      const search = el('input', bar);
+      search.type = 'search';
+      search.placeholder = 'Search titles and projects';
+      const filters = ['type', 'project', 'space'].map((key) => [
+        key,
+        options(
+          bar,
+          'All ' + key + 's',
+          items.map((a) => a[key]),
+        ),
+      ]);
+      const list = el('section', main);
+      function render() {
+        list.replaceChildren();
+        for (const a of items) {
+          if (
+            ![a.title, a.project, a.slug].join(' ').toLowerCase().includes(search.value.toLowerCase()) ||
+            filters.some(([k, s]) => s.value && a[k] !== s.value)
+          )
+            continue;
+          const row = el('div', list, null, 'row'),
+            label = el('div', row, null, 'grow');
+          el('a', label, a.title || a.slug || a.id).href = a.url;
+          el(
+            'small',
+            el('div', label),
+            [
+              a.type,
+              a.project,
+              a.space,
+              a.version ? 'v' + a.version : 'Live only',
+              new Date(a.updatedAt).toLocaleDateString(),
+            ]
+              .filter(Boolean)
+              .join(' · '),
+          );
+          el('span', row, a.keyed ? 'Key link' : a.visibility, 'badge ' + a.visibility);
+          const endpoint = '/api/artifacts/' + a.id;
+          button(row, 'Copy link', async (b) => {
+            await navigator.clipboard.writeText(a.keyed ? a.shareKey.url : a.url);
+            b.textContent = 'Copied';
+          });
+          if (a.version && a.visibility === 'private')
+            button(row, a.keyed ? 'Revoke key' : 'Create key', async () => {
+              if (!confirm(a.keyed ? 'Disable this share link?' : 'Create a link valid for 7 days?'))
+                return;
+              await api(
+                endpoint + '/share-key',
+                a.keyed ? 'DELETE' : 'PUT',
+                a.keyed ? undefined : { expires: '7d' },
+              );
+              location.reload();
+            });
+          button(row, 'Delete', async () => {
+            if (!confirm('Permanently delete ' + (a.title || a.id) + ' and all its versions?')) return;
+            await api(endpoint + '?public=1', 'DELETE');
+            location.reload();
+          });
+        }
+        if (!list.childElementCount)
+          el('p', list, items.length ? 'No matches.' : 'Your published artifacts will appear here.');
+      }
+      bar.oninput = render;
+      render();
+    }
+
+    function xml(parent, source) {
+      const doc = new DOMParser().parseFromString(source, 'application/xml');
+      if (doc.querySelector('parsererror')) return el('pre', parent, source);
+      const tags = new Set(
+        'h1 h2 h3 h4 h5 p strong em b i u s br pre code blockquote ul ol li table tr th td hr'.split(
+          ' ',
+        ),
+      );
+      function walk(n, p) {
+        if (n.nodeType === 3) return p.append(n.nodeValue);
+        if (n.nodeType !== 1) return;
+        const tag = n.localName;
+        if (tag === 'ask') {
+          const mark = el(
+            'mark',
+            p,
+            Array.from(n.children, (x) => x.textContent).join(' / ') ||
+              n.getAttribute('placeholder') ||
+              n.id,
+          );
+          if (n.getAttribute('id')) mark.dataset.askId = n.getAttribute('id');
+          return mark;
+        }
+        if (tag === 'ref') return el('code', p, n.textContent || n.getAttribute('to') || 'Reference');
+        const child = tags.has(tag) ? el(tag, p) : p;
+        const bid = n.getAttribute && n.getAttribute('id');
+        if (bid && child !== p) child.dataset.blockId = bid;
+        for (const node of n.childNodes) walk(node, child);
+      }
+      walk(doc.documentElement, parent);
+    }
+
+    function createRelayClient(artifactId, { onPresence, onEvent }) {
+      let ws = null,
+        online = false,
+        closed = false,
+        nextRid = 1,
+        attempts = 0,
+        openedAt = 0,
+        pingTimer = 0,
+        retryTimer = 0;
+      const pending = new Map();
+
+      function failAll(reason) {
+        for (const [rid, entry] of pending) {
+          clearTimeout(entry.timer);
+          entry.reject(Error(reason));
+        }
+        pending.clear();
+      }
+
+      function connect() {
+        if (closed) return;
+        const wsUrl =
+          location.origin.replace(/^http/, 'ws') +
+          '/api/relay/a/' +
+          encodeURIComponent(artifactId) +
+          '?reject=close';
+        let socket;
+        try {
+          socket = new WebSocket(wsUrl);
+        } catch {
+          return;
+        }
+        ws = socket;
+        let everOpened = false;
+        socket.onopen = () => {
+          everOpened = true;
+          openedAt = Date.now();
+          attempts = 0;
+          pingTimer = setInterval(() => {
+            if (socket.readyState === WebSocket.OPEN) socket.send('ping');
+          }, 30000);
+        };
+        socket.onmessage = (ev) => {
+          if (typeof ev.data !== 'string' || ev.data === 'pong') return;
+          let frame;
+          try {
+            frame = JSON.parse(ev.data);
+          } catch {
+            return;
+          }
+          if (frame.t === 'presence') {
+            online = !!frame.online;
+            if (!online) failAll('offline');
+            onPresence(online, frame);
+          } else if (frame.t === 'reply' && pending.has(frame.rid)) {
+            const entry = pending.get(frame.rid);
+            pending.delete(frame.rid);
+            clearTimeout(entry.timer);
+            if (frame.body?.ok) entry.resolve(frame.body.data);
+            else entry.reject(Error(frame.body?.error || 'Hub refused request'));
+          } else if (frame.t === 'error' && pending.has(frame.rid)) {
+            const entry = pending.get(frame.rid);
+            pending.delete(frame.rid);
+            clearTimeout(entry.timer);
+            entry.reject(Error(frame.error || 'offline'));
+          } else if (frame.t === 'event') {
+            onEvent(frame.body);
+          }
+        };
+        socket.onclose = () => {
+          clearInterval(pingTimer);
+          if (ws === socket) ws = null;
+          const wasOnline = online;
+          online = false;
+          failAll('offline');
+          if (wasOnline) onPresence(false, null);
+          if (closed || !everOpened) return;
+          if (Date.now() - openedAt > 15000) attempts = 0;
+          if (attempts >= 6) return;
+          const delay = Math.min(30000, 1500 * Math.pow(2, attempts++));
+          retryTimer = setTimeout(connect, delay);
+        };
+      }
+
+      connect();
+
+      return {
+        isOnline: () => online && ws?.readyState === WebSocket.OPEN,
+        request(body) {
+          return new Promise((resolve, reject) => {
+            if (!ws || ws.readyState !== WebSocket.OPEN || !online) return reject(Error('offline'));
+            const rid = nextRid++;
+            const timer = setTimeout(() => {
+              pending.delete(rid);
+              reject(Error('Relay request timed out'));
+            }, 12000);
+            pending.set(rid, { resolve, reject, timer });
+            ws.send(JSON.stringify({ t: 'request', rid, body }));
+          });
+        },
+        close() {
+          closed = true;
+          clearInterval(pingTimer);
+          clearTimeout(retryTimer);
+          failAll('closed');
+          if (ws) ws.close();
+        },
+      };
+    }
+
+    async function viewer() {
+      const endpoint = '/api/a/' + encodeURIComponent(id);
+      const params = new URLSearchParams();
+      if (query.get('key')) params.set('key', query.get('key'));
+      if (page) params.set('page', page);
+      const commentQuery = new URLSearchParams();
+      if (query.get('key')) commentQuery.set('key', query.get('key'));
+      const commentSuffix = commentQuery.toString() ? '?' + commentQuery : '';
+
+      const a = await api(endpoint + (params.toString() ? '?' + params : ''));
+      document.title = a.title || a.slug || 'Snapshot';
+
+      const htmlPaths = (a.files || []).filter((f) => f.endsWith('.html'));
+      const isHtmlMode =
+        a.published &&
+        htmlPaths.length > 0 &&
+        (a.type === 'html' || (a.type !== 'document' && a.type !== 'table'));
+      const currentDocPage = a.payload?.page || 'index';
+      let currentHtmlPage = htmlPaths.includes('index.html') ? 'index.html' : htmlPaths[0] || '';
+      let activeFrame = null;
+      let showingFiles = false;
+      let pickActive = false;
+      let drawerOpen = query.get('comments') === '1' || location.hash === '#comments';
+      let live = false;
+      let canComment = !!a.owner;
+      let canRemove = !!a.owner;
+      let threads = [];
+      let pendingAnchor = null;
+      let draftSelection = null;
+      let relay = null;
+
+      document.body.className =
+        'is-viewer ' +
+        (isHtmlMode ? 'mode-html' : 'mode-doc') +
+        (a.type === 'table' ? ' wide-view' : '') +
+        (drawerOpen ? ' drawer-open' : '');
+
+      const url = (path) => a.contentBase + path.split('/').map(encodeURIComponent).join('/');
+      const frameUrl = (path) => url(path) + '?bridge=1';
+      async function text(path) {
+        const res = await fetch(url(path), { credentials: 'omit' });
+        if (!res.ok) throw Error('File unavailable. Refresh to renew the download link.');
+        return res.text();
+      }
+
+      main.replaceChildren();
+
+      // Shared DOM references updated across modes
+      let countNodes = [],
+        syncDots = [],
+        syncPill = null,
+        hudPickBtn = null,
+        composePickBtn = null,
+        pickHint = null,
+        filesBtn = null,
+        commentsToggleBtn = null,
+        hudCollapsedCount = null;
+
+      const drawerBackdrop = el('div', document.body, null, 'drawer-backdrop');
+      const selPill = el('div', document.body, null, 'sel-pill');
+      selPill.hidden = true;
+      const selPillText = el('span', selPill, '', 'sel-pill-text');
+      const selPillBtn = button(selPill, 'Comment', () => {
+        if (!draftSelection) return;
+        setPendingAnchor(draftSelection);
+        hideSelectionPill();
+        setDrawer(true, true);
+      });
+      const selDismiss = button(
+        selPill,
+        '×',
+        () => {
+          draftSelection = null;
+          hideSelectionPill();
+          try {
+            getSelection?.()?.removeAllRanges?.();
+          } catch {}
+          try {
+            activeFrame?.contentWindow?.postMessage({ type: 'artideck-cloud:clear-selection' }, '*');
+          } catch {}
+        },
+        'sel-dismiss',
+      );
+      selDismiss.setAttribute('aria-label', 'Dismiss selection');
+
+      function showSelectionPill(sel) {
+        if (!canComment || !sel || !sel.text) return hideSelectionPill();
+        draftSelection = sel;
+        selPillText.textContent = '“' + sel.text + '”';
+        selPill.hidden = false;
+      }
+      function hideSelectionPill() {
+        selPill.hidden = true;
+      }
+
+      // Build Comments Drawer
+      const drawer = el('aside', null, null, 'drawer');
+      drawer.setAttribute('aria-label', 'Comments');
+      const drawerHead = el('div', drawer, null, 'drawer-head');
+      const drawerHeadLeft = el('div', drawerHead, null, 'drawer-head-left');
+      el('h2', drawerHeadLeft, 'Comments');
+      const drawerCount = el('span', drawerHeadLeft, '0', 'count-badge');
+      countNodes.push(drawerCount);
+      syncPill = el('span', drawerHeadLeft, '', 'sync-pill');
+      const syncPillDot = el('span', syncPill, '', 'sync-dot');
+      syncDots.push(syncPillDot);
+      const syncPillLabel = el('span', syncPill, 'Snapshot');
+      const drawerClose = button(drawerHead, '×', () => setDrawer(false), 'ghost');
+      drawerClose.setAttribute('aria-label', 'Close comments');
+
+      const drawerList = el('div', drawer, null, 'drawer-list');
+      const drawerFooter = el('div', drawer);
+
+      let composeTextarea = null,
+        composeQuoteBox = null,
+        composeQuoteText = null,
+        composeSubmitBtn = null,
+        composeHint = null;
+
+      let closeFilesOverlay = () => {};
+      function setPickMode(on) {
+        if (!isHtmlMode || !activeFrame || !canComment) on = false;
+        if (on) closeFilesOverlay();
+        pickActive = !!on;
+        if (hudPickBtn) hudPickBtn.classList.toggle('active', pickActive);
+        if (composePickBtn) composePickBtn.classList.toggle('active', pickActive);
+        if (pickHint) pickHint.hidden = !pickActive;
+        try {
+          activeFrame?.contentWindow?.postMessage({ type: 'artideck-cloud:pick', active: pickActive }, '*');
+        } catch {}
+      }
+
+      function anchorLabel(anchor) {
+        if (!anchor || typeof anchor !== 'object') return 'Comment';
+        if (anchor.ask) {
+          const choice = Array.isArray(anchor.choice)
+            ? anchor.choice.join(', ')
+            : anchor.choice || anchor.answer || '';
+          return 'Ask ' + anchor.ask + (choice ? ': ' + choice : '');
+        }
+        if (anchor.quote) {
+          const prefix = anchor.blockId && anchor.blockId !== '*' ? '#' + anchor.blockId + ' · ' : '';
+          return prefix + '“' + anchor.quote + '”';
+        }
+        if (anchor.kind === 'element') {
+          const where = [anchor.route, anchor.selector || anchor.tag].filter(Boolean).join(' · ');
+          if (anchor.text) return (where ? where + ' — ' : '') + '“' + anchor.text + '”';
+          return where || 'Selected element';
+        }
+        if (anchor.kind === 'page') return 'Page ' + (anchor.route || '/');
+        if (anchor.blockId && anchor.blockId !== '*') return 'Block #' + anchor.blockId;
+        return anchor.route || 'General comment';
+      }
+
+      function setPendingAnchor(anchor) {
+        pendingAnchor = anchor;
+        renderComposeAnchor();
+      }
+
+      function renderComposeAnchor() {
+        if (!composeQuoteBox) return;
+        if (!pendingAnchor) {
+          composeQuoteBox.hidden = true;
+          return;
+        }
+        composeQuoteText.textContent = anchorLabel(pendingAnchor);
+        composeQuoteBox.hidden = false;
+      }
+
+      function updateSyncIndicators() {
+        for (const d of syncDots) {
+          d.classList.toggle('live', live);
+          d.title = live
+            ? 'Live: connected to local hub (syncs to adeck & T3)'
+            : 'Snapshot: local hub offline (saved in Cloud)';
+        }
+        if (syncPill) {
+          syncPill.classList.toggle('live', live);
+          syncPillLabel.textContent = live ? 'Live' : 'Snapshot';
+          syncPill.title = live
+            ? 'Connected to local hub via Relay'
+            : 'Saved in Cloud SQLite/D1';
+        }
+        if (composeHint) {
+          composeHint.textContent = live ? 'Syncs live to local hub' : 'Saved to Cloud snapshot';
+        }
+      }
+
+      function visibleThreads() {
+        return threads.filter((t) => Array.isArray(t.messages) && t.messages.some((m) => !m.deleted));
+      }
+
+      function updateCounts() {
+        const list = visibleThreads();
+        const openCount = list.filter((t) => t.status !== 'resolved').length;
+        for (const node of countNodes) node.textContent = String(openCount);
+        if (hudCollapsedCount) {
+          hudCollapsedCount.textContent = String(openCount);
+          hudCollapsedCount.classList.toggle('has-count', openCount > 0);
+        }
+      }
+
+      let onDrawerChange = () => {};
+      function setDrawer(open, focusComposer = false) {
+        drawerOpen = !!open;
+        document.body.classList.toggle('drawer-open', drawerOpen);
+        if (commentsToggleBtn) commentsToggleBtn.classList.toggle('active', drawerOpen);
+        onDrawerChange();
+        if (drawerOpen && focusComposer && composeTextarea) {
+          setTimeout(() => composeTextarea.focus(), 40);
+        }
+      }
+      drawerBackdrop.onclick = () => setDrawer(false);
+
+      function buildCloudAnchor() {
+        if (a.type === 'document') {
+          const anchor = {
+            blockId: pendingAnchor?.blockId || '*',
+            quote: pendingAnchor?.quote || '',
+          };
+          if (currentDocPage && currentDocPage !== 'index') anchor.page = currentDocPage;
+          return anchor;
+        }
+        if (isHtmlMode) {
+          const route = '/' + (currentHtmlPage || 'index.html').replace(/^\/+/, '');
+          const viewport = pendingAnchor?.viewport || {
+            w: Math.round(activeFrame?.clientWidth || innerWidth),
+            h: Math.round(activeFrame?.clientHeight || innerHeight),
+          };
+          if (pendingAnchor && (pendingAnchor.text || pendingAnchor.selector || pendingAnchor.kind === 'element')) {
+            return {
+              route,
+              viewport,
+              kind: 'element',
+              rect: pendingAnchor.rect || { x: 0, y: 0, w: 0, h: 0 },
+              ...(pendingAnchor.selector ? { selector: pendingAnchor.selector } : {}),
+              ...(pendingAnchor.tag ? { tag: pendingAnchor.tag } : {}),
+              ...(pendingAnchor.text ? { text: pendingAnchor.text, quote: pendingAnchor.text } : {}),
+            };
+          }
+          return { route, viewport, kind: 'page' };
+        }
+        return {
+          blockId: '*',
+          ...(pendingAnchor?.quote ? { quote: pendingAnchor.quote } : {}),
+        };
+      }
+
+      function buildLiveCreateOp(textVal) {
+        if (a.type === 'document') {
+          return {
+            op: 'create',
+            blockId: pendingAnchor?.blockId || '*',
+            quote: pendingAnchor?.quote || '',
+            text: textVal,
+            ...(currentDocPage && currentDocPage !== 'index' ? { page: currentDocPage } : {}),
+          };
+        }
+        if (isHtmlMode) {
+          const route = '/' + (currentHtmlPage || 'index.html').replace(/^\/+/, '');
+          const viewport = pendingAnchor?.viewport || {
+            w: Math.round(activeFrame?.clientWidth || innerWidth),
+            h: Math.round(activeFrame?.clientHeight || innerHeight),
+          };
+          const anchor =
+            pendingAnchor && (pendingAnchor.text || pendingAnchor.selector || pendingAnchor.kind === 'element')
+              ? {
+                  route,
+                  viewport,
+                  kind: 'element',
+                  rect: pendingAnchor.rect || { x: 0, y: 0, w: 0, h: 0 },
+                  ...(pendingAnchor.selector ? { selector: pendingAnchor.selector } : {}),
+                  ...(pendingAnchor.tag ? { tag: pendingAnchor.tag } : {}),
+                  ...(pendingAnchor.text ? { text: pendingAnchor.text } : {}),
+                }
+              : { route, viewport, kind: 'page' };
+          return { op: 'create', anchor, text: textVal };
+        }
+        return { op: 'create', anchor: buildCloudAnchor(), text: textVal };
+      }
+
+      async function loadSnapshotComments() {
+        const pageData = await api(endpoint + '/comments' + commentSuffix);
+        if (live) return;
+        threads = Array.isArray(pageData.threads) ? pageData.threads : [];
+        canComment = !!pageData.canComment;
+        canRemove = !!pageData.canRemove;
+        renderComments();
+        renderComposer();
+      }
+
+      async function loadLiveComments() {
+        if (!relay?.isOnline()) return;
+        try {
+          const req =
+            a.type === 'document' && currentDocPage && currentDocPage !== 'index'
+              ? { op: 'state', page: currentDocPage }
+              : { op: 'state' };
+          const stateData = await relay.request(req);
+          if (Array.isArray(stateData?.comments?.threads)) {
+            threads = stateData.comments.threads;
+            canComment = true;
+            canRemove = true;
+            renderComments();
+            renderComposer();
+            return;
+          }
+        } catch {}
+        try {
+          const metaData = await relay.request({ op: 'meta' });
+          if (Array.isArray(metaData?.comments?.threads)) {
+            threads = metaData.comments.threads;
+            canComment = true;
+            canRemove = true;
+            renderComments();
+            renderComposer();
+          }
+        } catch {}
+      }
+
+      async function sendCommentOp(liveOp, fallbackFn) {
+        if (live && relay?.isOnline()) {
+          try {
+            const reply = await relay.request({ op: 'comment', comment: liveOp });
+            if (Array.isArray(reply?.comments?.threads)) {
+              threads = reply.comments.threads;
+              renderComments();
+              return;
+            }
+            await loadLiveComments();
+            return;
+          } catch (e) {
+            if (!['offline', 'unknown request', 'not a comment op'].includes(e.message)) throw e;
+          }
+        }
+        await fallbackFn();
+        await loadSnapshotComments();
+      }
+
+      async function submitNewComment(textVal) {
+        const clean = textVal.trim();
+        if (!clean) return;
+        await sendCommentOp(buildLiveCreateOp(clean), () =>
+          api(endpoint + '/comments' + commentSuffix, 'POST', {
+            op: 'create',
+            anchor: buildCloudAnchor(),
+            text: clean,
+          }),
+        );
+        setPendingAnchor(null);
+      }
+
+      async function submitReply(threadId, textVal) {
+        const clean = textVal.trim();
+        if (!clean) return;
+        await sendCommentOp({ op: 'reply', threadId, text: clean }, () =>
+          api(endpoint + '/comments' + commentSuffix, 'POST', {
+            op: 'reply',
+            threadId,
+            text: clean,
+          }),
+        );
+      }
+
+      async function deleteMessage(threadId, messageId) {
+        await sendCommentOp({ op: 'delete', threadId, messageId }, () =>
+          api(
+            endpoint +
+              '/comments/' +
+              encodeURIComponent(threadId) +
+              '/' +
+              encodeURIComponent(messageId) +
+              commentSuffix,
+            'DELETE',
+          ),
+        );
+      }
+
+      async function toggleResolve(thread) {
+        if (!live || !relay?.isOnline()) return;
+        const op = thread.status === 'resolved' ? 'reopen' : 'resolve';
+        const reply = await relay.request({ op: 'comment', comment: { op, threadId: thread.id } });
+        if (Array.isArray(reply?.comments?.threads)) {
+          threads = reply.comments.threads;
+          renderComments();
+        }
+      }
+
+      function renderComposer() {
+        drawerFooter.replaceChildren();
+        composeTextarea = null;
+        composeQuoteBox = null;
+        composeQuoteText = null;
+        composeSubmitBtn = null;
+        composePickBtn = null;
+        composeHint = null;
+        if (!canComment) {
+          el('div', drawerFooter, 'Read-only view', 'readonly-note');
+          if (hudPickBtn) hudPickBtn.hidden = true;
+          return;
+        }
+        if (hudPickBtn) hudPickBtn.hidden = false;
+        const box = el('div', drawerFooter, null, 'drawer-compose');
+        composeQuoteBox = el('div', box, null, 'quote-chip');
+        composeQuoteText = el('div', composeQuoteBox, '', 'quote-chip-body');
+        const clearQ = button(composeQuoteBox, '×', () => setPendingAnchor(null));
+        clearQ.setAttribute('aria-label', 'Clear quote');
+        composeQuoteBox.hidden = !pendingAnchor;
+        renderComposeAnchor();
+
+        composeTextarea = el('textarea', box);
+        composeTextarea.rows = 2;
+        composeTextarea.placeholder = isHtmlMode
+          ? 'Comment on this page or pick/select content…'
+          : 'Write a comment or select text to quote…';
+        composeTextarea.onkeydown = (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+            e.preventDefault();
+            composeSubmitBtn.click();
+          }
+        };
+
+        const bar = el('div', box, null, 'compose-bar');
+        const left = el('div', bar);
+        if (isHtmlMode) {
+          composePickBtn = button(
+            left,
+            'Pick element',
+            () => setPickMode(!pickActive),
+            pickActive ? 'active' : undefined,
+          );
+          composePickBtn.title = 'Click an element in the HTML preview to attach it to your comment';
+        } else {
+          composeHint = el('small', left, live ? 'Syncs live to local hub' : 'Saved to Cloud snapshot');
+        }
+        composeSubmitBtn = button(
+          bar,
+          'Post',
+          async (b) => {
+            const val = composeTextarea.value.trim();
+            if (!val) return;
+            b.disabled = true;
+            try {
+              await submitNewComment(val);
+              composeTextarea.value = '';
+            } finally {
+              b.disabled = false;
+            }
+          },
+          'primary',
+        );
+      }
+
+      function renderComments() {
+        updateCounts();
+        drawerList.replaceChildren();
+        const list = visibleThreads();
+        if (!list.length) {
+          el(
+            'div',
+            drawerList,
+            canComment
+              ? isHtmlMode
+                ? 'No comments yet. Select text, pick an element, or write a comment below.'
+                : 'No comments yet. Highlight any passage or write a comment below.'
+              : 'No comments yet.',
+            'drawer-empty',
+          );
+          return;
+        }
+        for (const thread of list) {
+          const card = el(
+            'div',
+            drawerList,
+            null,
+            'thread' + (thread.status === 'resolved' ? ' resolved' : ''),
+          );
+          const head = el('div', card, null, 'thread-head');
+          const bid = thread.anchor?.blockId;
+          if (bid && bid !== '*' && a.type === 'document') {
+            button(
+              head,
+              anchorLabel(thread.anchor),
+              () => {
+                const target = document.querySelector('[data-block-id="' + CSS.escape(bid) + '"]');
+                if (!target) return;
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                target.classList.add('flash-block');
+                setTimeout(() => target.classList.remove('flash-block'), 1400);
+                if (innerWidth < 960) setDrawer(false);
+              },
+              'thread-anchor',
+            );
+          } else {
+            el('div', head, anchorLabel(thread.anchor), 'thread-anchor');
+          }
+
+          const actions = el('div', head, null, 'thread-actions');
+          if (live && canComment) {
+            button(actions, thread.status === 'resolved' ? 'Reopen' : 'Resolve', () =>
+              toggleResolve(thread),
+            );
+          } else if (thread.status === 'resolved') {
+            el('small', actions, 'Resolved');
+          }
+
+          for (const msg of thread.messages) {
+            if (msg.deleted) continue;
+            const mEl = el('div', card, null, 'msg');
+            const meta = el('div', mEl, null, 'msg-meta');
+            const metaLeft = el('div', meta);
+            const authorName = msg.name || (msg.author === 'agent' ? 'Agent' : 'Owner');
+            el(
+              'span',
+              metaLeft,
+              authorName,
+              'msg-author' + (msg.author === 'agent' ? ' agent' : ''),
+            );
+            if (msg.at) el('span', metaLeft, ' · ' + formatTime(msg.at), 'msg-time');
+            if (canRemove) {
+              button(
+                meta,
+                'Delete',
+                async (b) => {
+                  b.disabled = true;
+                  try {
+                    await deleteMessage(thread.id, msg.id);
+                  } finally {
+                    b.disabled = false;
+                  }
+                },
+                'danger-link',
+              );
+            }
+            el('p', mEl, msg.text, 'msg-text');
+          }
+
+          if (canComment) {
+            const replySlot = el('div', card);
+            const openReply = () => {
+              replySlot.replaceChildren();
+              const rBox = el('div', replySlot, null, 'reply-box');
+              const ta = el('textarea', rBox);
+              ta.rows = 2;
+              ta.placeholder = 'Write a reply… (⌘/Ctrl+Enter)';
+              const rRow = el('div', rBox, null, 'reply-row');
+              button(rRow, 'Cancel', renderReplyToggle, 'ghost');
+              const sendBtn = button(
+                rRow,
+                'Reply',
+                async (b) => {
+                  const val = ta.value.trim();
+                  if (!val) return;
+                  b.disabled = true;
+                  try {
+                    await submitReply(thread.id, val);
+                  } finally {
+                    b.disabled = false;
+                  }
+                },
+                'primary',
+              );
+              ta.onkeydown = (e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+                  e.preventDefault();
+                  sendBtn.click();
+                } else if (e.key === 'Escape') {
+                  renderReplyToggle();
+                }
+              };
+              ta.focus();
+            };
+            function renderReplyToggle() {
+              replySlot.replaceChildren();
+              button(replySlot, 'Reply', openReply, 'ghost');
+            }
+            renderReplyToggle();
+          }
+        }
+      }
+
+      async function renderFilesPanel(container) {
+        container.replaceChildren();
+        if (!a.files?.length) {
+          el('p', container, 'No published files.');
+          return;
+        }
+        const grid = el('div', container, null, 'files-grid');
+        const list = el('div', grid, null, 'files-list');
+        const viewerBox = el('div', grid, null, 'files-viewer');
+        const viewerHead = el('div', viewerBox, null, 'files-viewer-head');
+        const viewerName = el('strong', viewerHead, '');
+        const rawLink = el('a', viewerHead, 'Open raw file');
+        rawLink.target = '_blank';
+        rawLink.rel = 'noopener noreferrer';
+        const pre = el('pre', viewerBox, 'Loading…');
+
+        const btns = [];
+        async function showFile(path, activeBtn) {
+          for (const b of btns) b.classList.toggle('active', b === activeBtn);
+          viewerName.textContent = path;
+          rawLink.href = url(path);
+          pre.textContent = 'Loading…';
+          try {
+            pre.textContent = await text(path);
+          } catch (e) {
+            pre.textContent = e.message;
+          }
+        }
+        const initial = a.files.includes('index.html')
+          ? 'index.html'
+          : a.files.includes('doc.xml')
+            ? 'doc.xml'
+            : a.files[0];
+        let initialBtn = null;
+        for (const path of a.files) {
+          const item = el('div', list, null, 'file-item');
+          const b = button(item, path, () => showFile(path, b));
+          btns.push(b);
+          if (path === initial) initialBtn = b;
+          const openA = el('a', item, '↗');
+          openA.href = url(path);
+          openA.target = '_blank';
+          openA.rel = 'noopener noreferrer';
+          openA.title = 'Open raw file';
+        }
+        if (initial) await showFile(initial, initialBtn);
+      }
+
+      if (isHtmlMode) {
+        // Full-bleed viewport stage for HTML artifacts
+        const stageShell = el('div', main, null, 'stage-shell');
+        const stageMain = el('div', stageShell, null, 'stage-main');
+        const frame = el('iframe', stageMain, null, 'html-frame');
+        frame.setAttribute('sandbox', 'allow-scripts');
+        frame.title = document.title;
+        activeFrame = frame;
+
+        const filesOverlay = el('div', stageMain, null, 'files-overlay');
+        filesOverlay.hidden = true;
+        closeFilesOverlay = () => {
+          if (!showingFiles) return;
+          showingFiles = false;
+          if (filesBtn) filesBtn.classList.remove('active');
+          filesOverlay.hidden = true;
+        };
+        stageShell.append(drawer);
+
+        // Floating HUD toolbar (bottom-right by default, draggable, collapsible, closable)
+        const dragShield = el('div', document.body, null, 'drag-shield');
+        dragShield.hidden = true;
+
+        const hud = el('nav', document.body, null, 'hud');
+        hud.setAttribute('aria-label', 'Artifact controls');
+
+        const hudReopen = button(
+          document.body,
+          '▲',
+          () => {
+            hud.hidden = false;
+            hudReopen.hidden = true;
+            clampHudPosition();
+          },
+          'hud-reopen',
+        );
+        hudReopen.title = 'Show Artideck controls';
+        hudReopen.setAttribute('aria-label', 'Show Artideck controls');
+        hudReopen.hidden = true;
+
+        const grip = el('span', hud, '⋮⋮', 'hud-grip');
+        grip.title = 'Drag to move toolbar';
+        grip.setAttribute('aria-hidden', 'true');
+
+        const brand = el('a', hud, '▲', 'hud-brand');
+        brand.href = '/';
+        brand.title = 'Back to Library';
+
+        const hudBody = el('div', hud, null, 'hud-body');
+        const hudDot = el('span', hudBody, '', 'sync-dot');
+        syncDots.push(hudDot);
+        el('span', hudBody, document.title, 'hud-title').title = document.title;
+
+        if (htmlPaths.length > 1) {
+          const sel = el('select', hudBody);
+          sel.setAttribute('aria-label', 'Choose a page');
+          for (const p of htmlPaths) el('option', sel, p).value = p;
+          sel.value = currentHtmlPage;
+          sel.onchange = () => {
+            if (!sel.value) return;
+            currentHtmlPage = sel.value;
+            setPickMode(false);
+            hideSelectionPill();
+            frame.src = frameUrl(currentHtmlPage);
+          };
+        }
+
+        filesBtn = button(
+          hudBody,
+          'Files',
+          async () => {
+            showingFiles = !showingFiles;
+            filesBtn.classList.toggle('active', showingFiles);
+            filesOverlay.hidden = !showingFiles;
+            if (showingFiles) {
+              setPickMode(false);
+              hideSelectionPill();
+              await renderFilesPanel(filesOverlay);
+            }
+          },
+          'ghost',
+        );
+
+        hudPickBtn = button(
+          hudBody,
+          'Pick',
+          () => {
+            if (showingFiles) {
+              showingFiles = false;
+              filesBtn.classList.remove('active');
+              filesOverlay.hidden = true;
+            }
+            setPickMode(!pickActive);
+          },
+          'ghost',
+        );
+        hudPickBtn.title = 'Pick an element on the page to comment on';
+
+        commentsToggleBtn = button(
+          hudBody,
+          '',
+          () => setDrawer(!drawerOpen),
+          'ghost' + (drawerOpen ? ' active' : ''),
+        );
+        commentsToggleBtn.append('Comments');
+        const hudCount = el('span', commentsToggleBtn, '0', 'count-badge');
+        countNodes.push(hudCount);
+
+        hudCollapsedCount = el('span', hud, '0', 'hud-collapsed-count');
+        const collapseBtn = button(
+          hud,
+          '−',
+          () => {
+            const collapsed = hud.classList.toggle('collapsed');
+            collapseBtn.textContent = collapsed ? '+' : '−';
+            collapseBtn.title = collapsed ? 'Expand toolbar' : 'Collapse toolbar';
+            clampHudPosition();
+          },
+          'ghost hud-toggle',
+        );
+        collapseBtn.title = 'Collapse toolbar';
+        collapseBtn.setAttribute('aria-label', 'Collapse toolbar');
+
+        const closeHudBtn = button(
+          hud,
+          '×',
+          () => {
+            hud.hidden = true;
+            hudReopen.hidden = false;
+          },
+          'ghost hud-toggle',
+        );
+        closeHudBtn.title = 'Hide toolbar';
+        closeHudBtn.setAttribute('aria-label', 'Hide toolbar');
+
+        function hudBounds() {
+          const drawerW = drawerOpen && innerWidth >= 960 ? drawer.offsetWidth || 390 : 0;
+          const maxW = Math.max(80, innerWidth - drawerW);
+          return {
+            minX: 8,
+            minY: 8,
+            maxX: Math.max(8, maxW - hud.offsetWidth - 8),
+            maxY: Math.max(8, innerHeight - hud.offsetHeight - 8),
+          };
+        }
+        function clampHudPosition() {
+          if (!hud.classList.contains('moved') || hud.hidden) return;
+          const b = hudBounds();
+          const curLeft = parseFloat(hud.style.left) || b.minX;
+          const curTop = parseFloat(hud.style.top) || b.minY;
+          hud.style.left = Math.min(b.maxX, Math.max(b.minX, curLeft)) + 'px';
+          hud.style.top = Math.min(b.maxY, Math.max(b.minY, curTop)) + 'px';
+        }
+
+        let dragState = null;
+        hud.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          if (e.target.closest('button, a, select, option, input')) return;
+          const rect = hud.getBoundingClientRect();
+          dragState = {
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            origLeft: rect.left,
+            origTop: rect.top,
+            active: false,
+          };
+          try {
+            hud.setPointerCapture(e.pointerId);
+          } catch {}
+        });
+        hud.addEventListener('pointermove', (e) => {
+          if (!dragState || e.pointerId !== dragState.pointerId) return;
+          const dx = e.clientX - dragState.startX;
+          const dy = e.clientY - dragState.startY;
+          if (!dragState.active) {
+            if (Math.hypot(dx, dy) < 4) return;
+            dragState.active = true;
+            hud.classList.add('moved', 'dragging');
+            hud.style.right = 'auto';
+            hud.style.bottom = 'auto';
+            dragShield.hidden = false;
+          }
+          const b = hudBounds();
+          const nx = Math.min(b.maxX, Math.max(b.minX, dragState.origLeft + dx));
+          const ny = Math.min(b.maxY, Math.max(b.minY, dragState.origTop + dy));
+          hud.style.left = nx + 'px';
+          hud.style.top = ny + 'px';
+        });
+        const finishDrag = (e) => {
+          if (!dragState || e.pointerId !== dragState.pointerId) return;
+          dragState = null;
+          hud.classList.remove('dragging');
+          dragShield.hidden = true;
+        };
+        hud.addEventListener('pointerup', finishDrag);
+        hud.addEventListener('pointercancel', finishDrag);
+        window.addEventListener('resize', clampHudPosition);
+        onDrawerChange = clampHudPosition;
+
+        pickHint = el('div', document.body, null, 'pick-hint');
+        pickHint.hidden = true;
+        el('span', pickHint, 'Click any element to comment · Esc to cancel');
+        button(pickHint, 'Cancel', () => setPickMode(false));
+
+        frame.src = frameUrl(currentHtmlPage);
+
+        window.addEventListener('message', (ev) => {
+          if (ev.source !== frame.contentWindow || !ev.data || typeof ev.data !== 'object') return;
+          const msg = ev.data;
+          if (msg.type === 'artideck-cloud:selection') {
+            if (typeof msg.text === 'string' && msg.text.trim()) {
+              showSelectionPill({
+                kind: 'element',
+                text: msg.text.trim().slice(0, 500),
+                selector: typeof msg.selector === 'string' ? msg.selector.slice(0, 160) : '',
+                tag: typeof msg.tag === 'string' ? msg.tag.slice(0, 40) : '',
+                rect: msg.rect && typeof msg.rect === 'object' ? msg.rect : { x: 0, y: 0, w: 0, h: 0 },
+                viewport: msg.viewport && typeof msg.viewport === 'object' ? msg.viewport : null,
+              });
+            } else {
+              draftSelection = null;
+              hideSelectionPill();
+            }
+          } else if (msg.type === 'artideck-cloud:picked') {
+            setPickMode(false);
+            hideSelectionPill();
+            setPendingAnchor({
+              kind: 'element',
+              selector: typeof msg.selector === 'string' ? msg.selector.slice(0, 160) : '',
+              tag: typeof msg.tag === 'string' ? msg.tag.slice(0, 40) : '',
+              text: typeof msg.text === 'string' ? msg.text.trim().slice(0, 240) : '',
+              rect: msg.rect && typeof msg.rect === 'object' ? msg.rect : { x: 0, y: 0, w: 0, h: 0 },
+              viewport: msg.viewport && typeof msg.viewport === 'object' ? msg.viewport : null,
+            });
+            setDrawer(true, true);
+          } else if (msg.type === 'artideck-cloud:pick-cancel') {
+            setPickMode(false);
+          }
+        });
+      } else {
+        // Sleek reading/wide workspace for Document, Table, and other types
+        const shell = el('div', main, null, 'viewer-shell');
+        const col = el('div', shell, null, 'viewer-col');
+        shell.append(drawer);
+
+        const topbar = el('div', col, null, 'topbar');
+        const left = el('div', topbar, null, 'topbar-left');
+        const back = el('a', left, 'Artideck', 'brand-mark');
+        back.href = '/';
+        el('span', left, '·');
+        el('span', left, document.title, 'topbar-title').title = document.title;
+        const metaText = [a.type, a.project, a.version ? 'v' + a.version : 'Live only']
+          .filter(Boolean)
+          .join(' · ');
+        el('small', left, metaText);
+        const topDot = el('span', left, '', 'sync-dot');
+        syncDots.push(topDot);
+
+        const right = el('div', topbar, null, 'topbar-right');
+        const docWrap = el('div', col, null, 'doc-wrap');
+        const contentHost = el('div', docWrap);
+        const filesHost = el('div', docWrap);
+        filesHost.hidden = true;
+
+        filesBtn = button(
+          right,
+          'Files',
+          async () => {
+            showingFiles = !showingFiles;
+            filesBtn.classList.toggle('active', showingFiles);
+            contentHost.hidden = showingFiles;
+            filesHost.hidden = !showingFiles;
+            if (showingFiles) {
+              hideSelectionPill();
+              await renderFilesPanel(filesHost);
+            }
+          },
+          'ghost',
+        );
+
+        const widthBtn = button(
+          right,
+          document.body.classList.contains('wide-view') ? 'Reading width' : 'Full width',
+          (b) => {
+            const wide = document.body.classList.toggle('wide-view');
+            b.textContent = wide ? 'Reading width' : 'Full width';
+          },
+          'ghost',
+        );
+        widthBtn.title = 'Toggle content width';
+
+        commentsToggleBtn = button(
+          right,
+          '',
+          () => setDrawer(!drawerOpen),
+          'ghost' + (drawerOpen ? ' active' : ''),
+        );
+        commentsToggleBtn.append('Comments');
+        const topCount = el('span', commentsToggleBtn, '0', 'count-badge');
+        countNodes.push(topCount);
+
+        if (a.owner) signedIn(right);
+
+        const article = el('article', contentHost);
+        if (!a.published) {
+          el('p', article, 'Waiting for the first snapshot.');
+        } else if (a.type === 'document') {
+          const docPages = a.files.filter((f) => /^pages\/[^/]+\.xml$/.test(f));
+          if (a.payload?.pages || docPages.length) {
+            const nav = el('div', article, null, 'doc-pages');
+            const homeLink = el('a', nav, 'Index', currentDocPage === 'index' ? 'active' : '');
+            homeLink.href = '/a/' + id + '/index' + location.search;
+            for (const path of docPages) {
+              const slug = path.slice(6, -4);
+              const link = el('a', nav, slug, currentDocPage === slug ? 'active' : '');
+              link.href = '/a/' + id + '/' + encodeURIComponent(slug) + location.search;
+            }
+          }
+          const source = await text(
+            currentDocPage !== 'index' ? 'pages/' + currentDocPage + '.xml' : 'doc.xml',
+          );
+          xml(article, source);
+
+          // Native text selection quoting for document blocks
+          let selTimer = 0;
+          const checkDocSel = () => {
+            if (!canComment || showingFiles) return hideSelectionPill();
+            const sel = getSelection();
+            if (!sel || sel.isCollapsed || !sel.rangeCount) return hideSelectionPill();
+            const range = sel.getRangeAt(0);
+            if (!article.contains(range.commonAncestorContainer)) return hideSelectionPill();
+            const quote = sel.toString().trim().replace(/\s+/g, ' ').slice(0, 500);
+            if (!quote) return hideSelectionPill();
+            const node = range.commonAncestorContainer;
+            const elem = node.nodeType === 1 ? node : node.parentElement;
+            const blockEl = elem?.closest?.('[data-block-id]');
+            showSelectionPill({
+              blockId: blockEl?.dataset?.blockId || '*',
+              quote,
+              text: quote,
+            });
+          };
+          const scheduleDocSel = () => {
+            clearTimeout(selTimer);
+            selTimer = setTimeout(checkDocSel, 90);
+          };
+          document.addEventListener('selectionchange', scheduleDocSel);
+          article.addEventListener('mouseup', scheduleDocSel);
+          article.addEventListener('touchend', scheduleDocSel);
+        } else if (a.type === 'table') {
+          const { columns } = JSON.parse(await text('columns.json'));
+          const rows = (await text('rows.jsonl'))
+            .split('\n')
+            .filter((x) => x.trim())
+            .map((x) => JSON.parse(x));
+          const wrap = el('div', article, null, 'table-scroll');
+          const table = el('table', wrap),
+            head = el('tr', table);
+          for (const colDef of columns) el('th', head, colDef.title || colDef.name || colDef.id);
+          for (const row of rows) {
+            const tr = el('tr', table);
+            for (const colDef of columns) {
+              const val = row[colDef.id];
+              el('td', tr, typeof val === 'object' ? JSON.stringify(val) : val);
+            }
+          }
+        } else {
+          el('pre', article, JSON.stringify(a.payload, null, 2));
+        }
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (pickActive) setPickMode(false);
+          else if (drawerOpen && innerWidth < 960) setDrawer(false);
+        }
+      });
+
+      updateSyncIndicators();
+      await loadSnapshotComments();
+
+      // Connect WebSocket Relay when owner so comments sync live to local hub & T3 Code
+      if (a.owner) {
+        relay = createRelayClient(id, {
+          onPresence: async (isOnline) => {
+            live = isOnline;
+            updateSyncIndicators();
+            if (isOnline) await loadLiveComments();
+            else await loadSnapshotComments();
+          },
+          onEvent: (eventBody) => {
+            if (Array.isArray(eventBody?.comments?.threads)) {
+              threads = eventBody.comments.threads;
+              renderComments();
+            }
+          },
+        });
+        window.addEventListener('beforeunload', () => relay?.close());
+      }
+    }
+
+    try {
+      await (route === 'a' ? viewer() : library());
+    } catch (e) {
+      if ([401, 403].includes(e.status)) login();
+      else notice.textContent = e.message;
+    }
+  </script>
+</html>
